@@ -85,3 +85,8 @@ lint.ignore = [
     "E741",  # Ambiguous variable name: `l`
 ]
 format.quote-style = "preserve"
+
+[tool.pyrefly]
+project-includes = [
+    "**/*.py*",
+]
