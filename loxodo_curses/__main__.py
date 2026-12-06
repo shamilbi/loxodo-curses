@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import time
+import warnings
 import webbrowser
 from collections.abc import Callable, Generator
 from functools import partial
@@ -354,11 +355,17 @@ class Main(App):  # pylint: disable=too-many-instance-attributes,too-many-public
         else:
             digest = 'sha1'
         try:
-            totp = pyotp.TOTP(passwd2, digest=digest).now()
+            with warnings.catch_warnings(record=True) as w:
+                # InsecureSecretWarning:
+                # Loaded a 80-bit OTP secret. Use a secret of at least 128 bits
+                totp = pyotp.TOTP(passwd2, digest=digest).now()
             with self.clear_timer.stop_start():
                 str2clipboard(totp)
             totp2 = ' '.join([totp[i : i + 3] for i in range(0, len(totp), 3)])  # 123 456 ...
-            self.status(f'TOTP({digest}): {totp2}')
+            suff = ''
+            if w:
+                suff = f': {w[-1].message!s}'
+            self.status(f'TOTP({digest}): {totp2}{suff}')
         except (RuntimeError, binascii.Error, ValueError):
             # ValueError: totp: bad digest
             self.status('TOTP error')
